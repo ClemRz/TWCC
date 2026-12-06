@@ -63,12 +63,17 @@ function printErrorResponse($format, $error, $message) {
   }
 }
 
+// A bare number is read as an EPSG code, e.g. "32635" -> "EPSG:32635"
+function normalizeCrsCode($code) {
+  return ctype_digit($code) ? 'EPSG:' . $code : $code;
+}
+
 $error = NO_ERROR_CODE;
 
 $x = isset($_GET[LONGITUDE_PARAM_LABEL]) ? $_GET[LONGITUDE_PARAM_LABEL] : DEFAULT_LONGITUDE;
 $y = isset($_GET[LATITUDE_PARAM_LABEL]) ? $_GET[LATITUDE_PARAM_LABEL] : DEFAUlT_LATITUDE;
-$projectionxy = isset($_GET[INPUT_CRS_PARAM_LABEL]) ? cleanString(str_replace('::',':',$_GET[INPUT_CRS_PARAM_LABEL])) : DEFAULT_INPUT_CRS;
-$projection = isset($_GET[OUTPUT_CRS_PARAM_LABEL]) ? cleanString(str_replace('::',':',$_GET[OUTPUT_CRS_PARAM_LABEL])) : DEFAULT_OUTPUT_CRS;
+$projectionxy = isset($_GET[INPUT_CRS_PARAM_LABEL]) ? normalizeCrsCode(cleanString(str_replace('::',':',$_GET[INPUT_CRS_PARAM_LABEL]))) : DEFAULT_INPUT_CRS;
+$projection = isset($_GET[OUTPUT_CRS_PARAM_LABEL]) ? normalizeCrsCode(cleanString(str_replace('::',':',$_GET[OUTPUT_CRS_PARAM_LABEL]))) : DEFAULT_OUTPUT_CRS;
 $format = isset($_GET[FORMAT_PARAM_LABEL]) ? $_GET[FORMAT_PARAM_LABEL] : DEFAULT_FORMAT;
 
 // check the parameters

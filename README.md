@@ -28,6 +28,7 @@ Web service is still on beta version, consume it at your own risks:
   * y: y coordinate value (latitude) in decimal degrees or meters.
   * in: input system code. The code must be registered in TWCC database. Ex.: "WGS84".
   * out: output system code. The code must be registered in TWCC database. Ex.: "EPSG:4230" (remember to URL encode it).
+  * in and out also accept a bare EPSG number: "4230" is read as "EPSG:4230".
         
  - Example of url: [https://twcc.fr/en/ws/?fmt=json&x=33&y=44&in=WGS84&out=EPSG%3A4230](https://twcc.fr/en/ws/?fmt=json&x=33&y=44&in=WGS84&out=EPSG%3A4230)
     
