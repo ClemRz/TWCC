@@ -667,6 +667,15 @@ function cleanString($string)
     return $str;
 }
 
+function normalizeCrsCode($crs)
+{
+    $trimmed = trim($crs);
+    if (preg_match('/\A[0-9]+\z/', $trimmed)) {
+        return 'EPSG:' . $trimmed;
+    }
+    return cleanString(str_replace('::', ':', $crs));
+}
+
 function basicAuthenticate($username, $password)
 {
     list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':', base64_decode(substr($_SERVER['HTTP_AUTHORIZATION'], 6)));
