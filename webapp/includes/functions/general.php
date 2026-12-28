@@ -669,11 +669,11 @@ function cleanString($string)
 
 function normalizeCrsCode($crs)
 {
-    $code = trim(str_replace('::', ':', cleanString($crs)));
-    if (preg_match('/^\d+$/', $code)) {
-        return 'EPSG:' . $code;
+    $trimmed = trim($crs);
+    if (preg_match('/\A[0-9]+\z/', $trimmed)) {
+        return 'EPSG:' . $trimmed;
     }
-    return $code;
+    return cleanString(str_replace('::', ':', $crs));
 }
 
 function basicAuthenticate($username, $password)

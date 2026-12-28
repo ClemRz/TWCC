@@ -43,7 +43,9 @@ $unitCases = array(
     'bare numeric EPSG code with surrounding whitespace' => array('  32635  ', 'EPSG:32635'),
     'already prefixed EPSG code' => array('EPSG:32635', 'EPSG:32635'),
     'double-colon EPSG code' => array('EPSG::32635', 'EPSG:32635'),
-    'URL-encoded double-colon EPSG code' => array('EPSG%3A%3A32635', 'EPSG:32635'),
+    'URL-encoded colon EPSG code' => array('EPSG%3A32635', 'EPSG:32635'),
+    'malformed numeric with semicolon is not prefixed' => array('326;35', '32635'),
+    'malformed numeric with parentheses is not prefixed' => array('32(635)', '32635'),
     'lowercase epsg prefix preserved' => array('epsg:32635', 'epsg:32635'),
     'named CRS WGS84' => array('WGS84', 'WGS84'),
     'named CRS GOOGLE' => array('GOOGLE', 'GOOGLE'),
@@ -108,6 +110,12 @@ if ($hasProj4) {
         assertApprox(4550158.3289075, $pt->y, 1e-4, $label . ' [y]');
     }
 
+    // Offline check: malformed numeric inputs must not resolve to preloaded EPSG:32635
+    $offlineProj4 = new \proj4php\Proj4php();
+    $offlineProj4->addDef('EPSG:32635', $def32635);
+    assertSameValue(false, $offlineProj4->hasDef(normalizeCrsCode('326;35')), "Malformed '326;35' does not resolve to EPSG:32635");
+    assertSameValue(false, $offlineProj4->hasDef(normalizeCrsCode('32(635)')), "Malformed '32(635)' does not resolve to EPSG:32635");
+
     // Optional live spatialreference.org resolution test
     if (getenv('TWCC_LIVE_PROJ4_TEST') === '1') {
         $liveCombos = array(
@@ -126,8 +134,8 @@ if ($hasProj4) {
             assertApprox(4550158.3289075, $pt->y, 1e-4, $label . ' [y]');
         }
 
-        // Invalid CRS codes must still fail cleanly
-        foreach (array('INVALID_CRS', '99999999') as $badCode) {
+        // Invalid and malformed CRS codes must still fail cleanly
+        foreach (array('INVALID_CRS', '99999999', '326;35', '32(635)') as $badCode) {
             $threw = false;
             try {
                 $proj4 = new \proj4php\Proj4php();
@@ -135,7 +143,7 @@ if ($hasProj4) {
             } catch (Exception $e) {
                 $threw = (strpos($e->getMessage(), 'failed to load projection definition for:') !== false);
             }
-            assertSameValue(true, $threw, "Invalid CRS '{$badCode}' throws expected proj4php error");
+            assertSameValue(true, $threw, "Invalid/malformed CRS '{$badCode}' throws expected proj4php error");
         }
     }
 } else {
